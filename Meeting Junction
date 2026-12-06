@@ -1,0 +1,95 @@
+class TreeNode:
+    def __init__(self, x):
+        self.val = x
+        self.left = None
+        self.right = None
+
+def build_tree_from_list(lst):
+    if not lst:
+        return None
+    root = TreeNode(lst[0])
+    queue = [root]
+    i = 1
+    while queue and i < len(lst):
+        curr = queue.pop(0)
+        if curr:
+            if i < len(lst) and lst[i] is not None:
+                curr.left = TreeNode(lst[i])
+                queue.append(curr.left)
+            i += 1
+            if i < len(lst) and lst[i] is not None:
+                curr.right = TreeNode(lst[i])
+                queue.append(curr.right)
+            i += 1
+    return root
+
+def search(node, x):
+    if node.val == x:
+        return [x]
+    if node.left:
+        l = search(node.left, x)
+        if l:
+            l.append(node.val)
+            return l
+    if node.right:
+        r = search(node.right, x)
+        if r:
+            r.append(node.val)
+            return r
+    
+
+def meeting_junction1(root, p, q):
+    path1 = search(root, p)
+    path2 = search(root, q)
+    x = 1
+    while path1[len(path1) - x] == path2[len(path2) - x]:
+        x += 1
+    return path1[len(path1) - x + 1]
+
+def search2(node, p, q):
+    isp = False
+    isq = False
+    both = None
+    if node.val == p:
+        isp = True
+    if node.val == q:
+        isq = True
+    if isp and isq:
+        both = node.val
+        return isp, isq, both
+    if node.left:
+        l = search2(node.left, p, q)
+        if l[2] is not None:
+            return isp, isq, l[2]
+        isp = isp or l[0]
+        isq = isq or l[1]
+        if isp and isq:
+            both = node.val
+            return isp, isq, both
+    if node.right:
+        r = search2(node.right, p, q)
+        if r[2] is not None:
+            return isp, isq, r[2]
+        isp = isp or r[0]
+        isq = isq or r[1]
+        if isp and isq:
+            both = node.val
+            return isp, isq, both
+    return isp, isq, both
+
+def meeting_junction2(root, p, q):
+    return search2(root, p, q)[2]
+
+tests = [
+    [[3, 5, 1, 6, 2, 0, 8, None, None, 7, 4], 5, 2, 5],
+    [[3, 5, 1, 6, 2, 0, 8, None, None, 7, 4], 1, 3, 3],
+    [[3, 5, 1, 6, 2, 0, 8, None, None, 7, 4], 0, 8, 1],
+    [[3, 5, 1, 6, 2, 0, 8, None, None, 7, 4], 6, 4, 5],
+    [[2, 8, 4, 0, None, 3, 7, None, 5, None, None, 9], 8, 9, 2]
+    ]
+
+for test in tests:
+    treeroot = build_tree_from_list(test[0])
+    x = meeting_junction1(treeroot, test[1], test[2])
+    y = meeting_junction2(treeroot, test[1], test[2])
+    print(x, ', ', y, ', Answer: ', test[3], sep = '')
