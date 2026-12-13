@@ -1,0 +1,63 @@
+from collections import deque
+
+def minutes_to_activate(grid):
+    queue = deque([])
+    unlit = 0
+    for i in range(len(grid)):
+        for j in range(len(grid[0])):
+            if grid[i][j] == 'B':
+                queue.append((i, j))
+            elif grid[i][j] == 'U':
+                unlit += 1
+    if unlit == 0:
+        return 0
+    minutes = 0
+    while queue and unlit > 0:
+        wave_size = len(queue)
+        for i in range(wave_size):
+            front = queue.popleft()
+            adjacents = []
+            if front[0] > 0:
+                adjacents.append((front[0] - 1, front[1]))
+            if front[0] < len(grid) - 1:
+                adjacents.append((front[0] + 1, front[1]))
+            if front[1] > 0:
+                adjacents.append((front[0], front[1] - 1))
+            if front[1] < len(grid[0]) - 1:
+                adjacents.append((front[0], front[1] + 1))
+            for a in adjacents:
+                if grid[a[0]][a[1]] == 'U':
+                    grid[a[0]][a[1]] = minutes
+                    unlit -= 1
+                    queue.append(a)
+        minutes += 1
+    if unlit > 0:
+        return -1
+    return minutes
+
+LARGE_MAP = [
+    ['B', 'U', 'U', 'U', 'X', 'U', 'U', 'U', 'U', 'B'],
+    ['U', 'X', 'X', 'U', 'X', 'U', 'X', 'U', 'X', 'U'],
+    ['U', 'U', 'U', 'U', 'X', 'U', 'U', 'U', 'X', 'U'],
+    ['X', 'U', 'X', 'X', 'U', 'U', 'U', 'X', 'U', 'U'],
+    ['B', 'U', 'U', 'U', 'X', 'U', 'X', 'U', 'U', 'U'],
+    ['U', 'X', 'X', 'U', 'U', 'U', 'X', 'U', 'X', 'U'],
+    ['U', 'U', 'U', 'X', 'X', 'U', 'U', 'U', 'X', 'U'],
+    ['X', 'U', 'U', 'U', 'U', 'X', 'X', 'U', 'U', 'B']
+    ]
+
+tests = [
+    [LARGE_MAP, 8],
+    [[['B', 'U', 'U', 'U']], 3],
+    [[['B', 'U', 'B']], 1],
+    [[['B', 'U', 'X', 'U'], ['U', 'X', 'X', 'U'], ['B', 'U', 'X', 'X']], -1],
+    [[['B', 'X'], ['X', 'B']], 0],
+    [[['U', 'U'], ['X', 'U']], -1],
+    [[['B', 'X'], ['X', 'U']], -1],
+    [[], 0]
+    ]
+
+for test in tests:
+    grid = [row[:] for row in test[0]] # The solution may modify the grid
+    result = minutes_to_activate(grid)
+    print(result, ', Answer: ', test[1], sep='')
